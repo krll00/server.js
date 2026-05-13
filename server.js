@@ -11,19 +11,28 @@ const DEFAULT_USER = 'krll00';
 
 const users = new Map();
 
+// Сохранить пользователя
 app.post('/api/setuser', (req, res) => {
     const { wechatId, lastfmUser } = req.body;
     users.set(wechatId, lastfmUser);
     res.json({ success: true, user: lastfmUser });
 });
 
+// Получить пользователя
+app.get('/api/getuser', (req, res) => {
+    const wechatId = req.query.wechatId;
+    const username = users.get(wechatId) || DEFAULT_USER;
+    res.json({ username });
+});
+
+// Получить последние треки
 app.get('/api/recent', async (req, res) => {
     const wechatId = req.query.wechatId;
     const lastfmUser = users.get(wechatId) || DEFAULT_USER;
     
     try {
         const response = await axios.get(
-            `http://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${lastfmUser}&api_key=${LASTFM_API_KEY}&format=json&limit=5`
+            `https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${lastfmUser}&api_key=${LASTFM_API_KEY}&format=json&limit=5`
         );
         
         const tracks = response.data.recenttracks.track.map(t => ({
@@ -38,13 +47,14 @@ app.get('/api/recent', async (req, res) => {
     }
 });
 
+// Получить информацию о пользователе
 app.get('/api/userinfo', async (req, res) => {
     const wechatId = req.query.wechatId;
     const lastfmUser = users.get(wechatId) || DEFAULT_USER;
     
     try {
         const response = await axios.get(
-            `http://ws.audioscrobbler.com/2.0/?method=user.getinfo&user=${lastfmUser}&api_key=${LASTFM_API_KEY}&format=json`
+            `https://ws.audioscrobbler.com/2.0/?method=user.getinfo&user=${lastfmUser}&api_key=${LASTFM_API_KEY}&format=json`
         );
         res.json(response.data.user);
     } catch (error) {
